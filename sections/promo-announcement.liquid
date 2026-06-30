@@ -1,0 +1,120 @@
+{% if section.settings.enable_bar %}
+  <div id="promo-bar" class="promo-bar">
+    <p>{{ section.settings.text }}</p>
+    <button id="promo-close" aria-label="Close announcement">
+      &times;
+    </button>
+  </div>
+
+  <style>
+    .promo-bar {
+      background: {{ section.settings.bg_color }};
+      color: {{ section.settings.text_color }};
+      text-align: center;
+      position: relative;
+      padding: 12px 40px 12px 12px;
+      max-height: 100px;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .promo-bar p {
+      margin: 0;
+    }
+
+    .promo-bar button {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .promo-bar.closing {
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    @media screen and (max-width: 768px) {
+      .promo-bar {
+        font-size: 14px;
+        padding: 10px 35px 10px 10px;
+      }
+
+      .promo-bar button {
+        right: 10px;
+      }
+    }
+  </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      const promoBar = document.getElementById('promo-bar');
+      const closeBtn = document.getElementById('promo-close');
+
+      if (!promoBar) return;
+
+      if (sessionStorage.getItem('promoClosed')) {
+        promoBar.remove();
+        return;
+      }
+
+      closeBtn?.addEventListener('click', function () {
+
+        promoBar.classList.add('closing');
+
+        setTimeout(function () {
+          promoBar.remove();
+        }, 400);
+
+        sessionStorage.setItem('promoClosed', 'true');
+      });
+
+    });
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Promo Announcement Bar",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_bar",
+      "label": "Enable Announcement Bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Announcement Text",
+      "default": "Free Shipping Across India..."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo Announcement Bar"
+    }
+  ]
+}
+{% endschema %}

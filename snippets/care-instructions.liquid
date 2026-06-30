@@ -1,0 +1,98 @@
+{% if product.metafields.custom.care_instructions.value != blank %}
+
+  <div class="care-accordion">
+    
+    <button type="button" class="care-accordion__header">
+      <span>{{ heading }}</span>
+      <span class="care-accordion__icon">+</span>
+    </button>
+
+    <div class="care-accordion__content">
+      <div class="care-accordion__inner">
+        {{ product.metafields.custom.care_instructions.value | newline_to_br }}
+      </div>
+    </div>
+
+  </div>
+
+  <style>
+    .care-accordion {
+      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .care-accordion__header {
+      width: 100%;
+      background: #fff;
+      border: 0;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .care-accordion__content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .care-accordion__inner {
+      padding: 0 20px 20px;
+      line-height: 1.6;
+    }
+
+    .care-accordion__icon {
+      font-size: 22px;
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .care-accordion.active .care-accordion__icon {
+      transform: rotate(45deg);
+    }
+
+    @media screen and (max-width: 749px) {
+      .care-accordion__header {
+        padding: 14px 16px;
+        font-size: 15px;
+      }
+
+      .care-accordion__inner {
+        padding: 0 16px 16px;
+      }
+    }
+  </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      const accordion = document.querySelector('.care-accordion');
+
+      if (!accordion) return;
+
+      const button = accordion.querySelector('.care-accordion__header');
+      const content = accordion.querySelector('.care-accordion__content');
+
+      button.addEventListener('click', function () {
+
+        accordion.classList.toggle('active');
+
+        if (accordion.classList.contains('active')) {
+          content.style.maxHeight = content.scrollHeight + 'px';
+        } else {
+          content.style.maxHeight = '0px';
+        }
+
+      });
+
+    });
+  </script>
+
+{% endif %}

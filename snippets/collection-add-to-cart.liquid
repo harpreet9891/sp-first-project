@@ -1,0 +1,115 @@
+{% if template.name == 'collection' and product.available %}
+  {% unless product.has_only_default_variant %}
+    <select class="collection-variant-selector">
+      {% for variant in product.variants %}
+        {% if variant.available %}
+          <option data-stock="{{ variant.inventory_quantity }}" value="{{ variant.id }}">{{ variant.title }} - {{ variant.price | money }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  {% endunless %}
+  <quantity-input class="quantity" data-url="{{ product.url }}" data-section="{{ section.id }}">
+    <button class="quantity__button" name="minus" type="button">
+      <span class="visually-hidden">
+        {{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}
+      </span>
+      <span class="svg-wrapper">
+        {{- 'icon-minus.svg' | inline_asset_content -}}
+      </span>
+    </button>
+    <input
+      class="quantity__input"
+      type="number"
+      name="quantity"
+      id="Quantity-{{ product.id }}"
+      data-cart-quantity="{{ cart_qty }}"
+      data-min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
+      min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
+      {% if product.selected_or_first_available_variant.quantity_rule.max != null %}
+        data-max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+        max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+      {% endif %}
+      step="{{ product.selected_or_first_available_variant.quantity_rule.increment }}"
+      value="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
+      form="{{ product_form_id }}"
+    >
+    <button class="quantity__button" name="plus" type="button">
+      <span class="visually-hidden">
+        {{- 'products.product.quantity.increase' | t: product: product.title | escape -}}
+      </span>
+      <span class="svg-wrapper">
+        {{- 'icon-plus.svg' | inline_asset_content -}}
+      </span>
+    </button>
+  </quantity-input>
+  <div class="collection-cart">
+    {% assign variant_val = product.selected_or_first_available_variant %}
+    <input type="hidden" id="variantgetid" value="{{ variant_val.id }}">
+    <button type="button" name="add" id="collection-cart-{{ product.id }}">Add to Cart</button>
+  </div>
+{% endif %}
+
+<script>
+  $(document).on('click', '#collection-cart-{{ product.id }}', function () {
+    let getVariantId = $(this).closest('.collection-cart').find('#variantgetid').val();
+    let getQty = $('#Quantity-{{ product.id }}').val();
+    let avStock = $(this).parents('.card-information').find('.collection-variant-selector option:selected').data('stock');
+
+    $.ajax({
+      type: 'POST',
+      url: '/cart/add.js',
+      data: {
+        id: getVariantId,
+        quantity: getQty,
+      },
+      dataType: 'json',
+      success: function (data) {
+        console.log(data);        
+        $('#cart-icon-bubble span.svg-wrapper').trigger('click');
+        $('cart-drawer').removeClass('is-empty');
+        $('.drawer__inner-empty').hide();
+        $('cart-drawer').load(location.href + ' #CartDrawer');
+        $('#cart-icon-bubble').load(location.href + ' #cart-icon-bubble');
+      },
+    });
+  });
+
+  $(document).on('change', '.collection-variant-selector', function () {
+    let variantId = $(this).val();
+
+    $(this).closest('.card__information').find('#variantgetid').val(variantId);
+  });
+</script>
+
+{% style %}
+  .collection-cart button {
+    position: relative;
+    z-index: 999;
+    background: #005fffbd;
+    border: 1px solid #005fffbd;
+    color: #fff;
+    padding: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    max-width: 145px;
+    margin-top: 5px;
+  }
+  .collection-cart {
+    order: 3;
+    margin-top: 10px;
+  }
+  .card__information.add-cart {
+    display: flex;
+    flex-direction: column;
+  }
+  .card__information.add-cart quantity-input,
+  select.collection-variant-selector {
+    position: relative;
+    z-index: 999;
+  }
+  select.collection-variant-selector {
+    min-height: 40px;
+  }
+{% endstyle %}

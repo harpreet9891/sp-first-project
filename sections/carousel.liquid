@@ -1,0 +1,41 @@
+{{ 'glider.min.css' | asset_url | stylesheet_tag }}
+
+<h2>Carousel</h2>
+
+<div class="page-width" id="{{ section.id }}">
+  <div class="glider">
+    <div>1</div>
+    <div>2</div>
+    <div>3</div>
+    <div>4</div>
+    <div>5</div>
+    <div>6</div>
+  </div>
+  <button class="prev">Prev</button>
+  <button class="next">Next</button>
+</div>
+
+<script src="{{ 'glider.min.js' | asset_url }}" async></script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    new Glider(document.querySelector('.glider'), {
+      arrows: {
+        prev: '#{{ section.id }} .prev',
+        next: '#{{ section.id }} .next',
+      },
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Carousel",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Carousel"
+    }
+  ]
+}
+{% endschema %}
